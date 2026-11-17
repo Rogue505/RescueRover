@@ -1,56 +1,60 @@
 /*
-  ESP32 (ESP-WROOM-32) + Xbox One controller -> 2 independent motor drivers
+  ESP32 (ESP-WROOM-32) + Xbox One controller -> 4 motors (front + rear wheels)
 
-  Controls (tank style):
-    Left stick  Y  -> Motor A speed/direction
-    Right stick Y  -> Motor B speed/direction
-    B button       -> Hold to brake both motors
+  Controls (tank / skid-steer style):
+    Left stick  Y  -> LEFT side  (front-left + rear-left motors)
+    Right stick Y  -> RIGHT side (front-right + rear-right motors)
+    B button       -> Hold to brake all motors
     A button       -> Short rumble (test)
 
-  Safety: both motors stop if the controller disconnects.
+  Safety: all motors stop if the controller disconnects.
 
   Library : Bluepad32 (esp32_bluepad32 board package)
   Board   : "ESP32 Dev Module" under the esp32_bluepad32 group
   Works with both the older (2.x) and newer (3.x) Arduino-ESP32 PWM APIs.
 
-  Wiring (L298N, TB6612FNG, DRV8833, BTS7960, etc.):
-    Each motor uses two PWM pins (IN1 / IN2).
+  Wiring - each motor uses two PWM pins (IN1 / IN2):
       Forward : IN1 = PWM, IN2 = 0
       Reverse : IN1 = 0,   IN2 = PWM
 
-    Motor A driver:  IN1 -> GPIO 25   IN2 -> GPIO 26
-    Motor B driver:  IN1 -> GPIO 27   IN2 -> GPIO 14
+    Front-left  motor:  IN1 -> GPIO 25   IN2 -> GPIO 26
+    Front-right motor:  IN1 -> GPIO 27   IN2 -> GPIO 14
+    Rear-left   motor:  IN1 -> GPIO 16   IN2 -> GPIO 17
+    Rear-right  motor:  IN1 -> GPIO 18   IN2 -> GPIO 19
 
     L298N : leave the ENA/ENB jumpers on (always enabled).
     TB6612: tie STBY to 3.3V.
-    ALWAYS connect ESP32 GND to the motor driver GND.
+    ALWAYS connect ESP32 GND to all motor driver GNDs.
     Power motors from their own supply, NOT from the ESP32.
 */
 
 #include <Bluepad32.h>
 
-// ---------------- Pin configuration ----------------
-const int MOTOR_A_IN1 = 25;
-const int MOTOR_A_IN2 = 26;
-const int MOTOR_B_IN1 = 27;
-const int MOTOR_B_IN2 = 14;
+// ---------------- Motor definition ----------------
+struct Motor {
+  int  pin1;      // IN1 pin
+  int  pin2;      // IN2 pin
+  int  ch1;       // LEDC PWM channel for IN1
+  int  ch2;       // LEDC PWM channel for IN2
+  bool invert;    // flip if the motor spins the wrong way
+};
 
-// LEDC PWM channels (one per pin)
-const int CH_A1 = 0;
-const int CH_A2 = 1;
-const int CH_B1 = 2;
-const int CH_B2 = 3;
+//                      pin1 pin2 ch1 ch2 invert
+Motor leftFront  =    { 25,  26,  0,  1,  false };
+Motor rightFront =    { 27,  14,  2,  3,  false };
+Motor leftRear   =    { 16,  17,  4,  5,  false };
+Motor rightRear  =    { 18,  19,  6,  7,  false };
 
-// ---------------- Motor / input tuning ----------------
+// ---------------- Tuning ----------------
 const int PWM_FREQ        = 20000;  // 20 kHz (silent)
 const int PWM_RESOLUTION  = 8;      // 8-bit -> duty 0..255
 const int PWM_MAX         = 255;
 const int STICK_DEADZONE  = 60;     // Bluepad32 axes range about -511..512
 const int STICK_MAX       = 512;
 
-// Flip these if a motor spins the wrong way
-const bool INVERT_MOTOR_A = false;
-const bool INVERT_MOTOR_B = false;
+// Rear wheels run at this percentage of the front speed (use to match
+// motors or reduce rear grip/scrub when turning). 100 = same as front.
+const int REAR_SPEED_PERCENT = 100;
 
 ControllerPtr myController = nullptr;
 
@@ -75,31 +79,47 @@ void pwmWrite(int channel, int duty) {
 
 // ---------------- Motor helpers ----------------
 
+void motorBegin(const Motor &m) {
+  pwmSetup(m.pin1, m.ch1);
+  pwmSetup(m.pin2, m.ch2);
+  pwmWrite(m.ch1, 0);
+  pwmWrite(m.ch2, 0);
+}
+
 // speed: -255 (full reverse) .. 0 (stop/coast) .. +255 (full forward)
-void setMotor(int ch1, int ch2, int speed, bool invert) {
-  if (invert) speed = -speed;
+void motorSet(const Motor &m, int speed) {
+  if (m.invert) speed = -speed;
   speed = constrain(speed, -PWM_MAX, PWM_MAX);
 
   if (speed > 0) {
-    pwmWrite(ch1, speed);
-    pwmWrite(ch2, 0);
+    pwmWrite(m.ch1, speed);
+    pwmWrite(m.ch2, 0);
   } else if (speed < 0) {
-    pwmWrite(ch1, 0);
-    pwmWrite(ch2, -speed);
+    pwmWrite(m.ch1, 0);
+    pwmWrite(m.ch2, -speed);
   } else {
-    pwmWrite(ch1, 0);
-    pwmWrite(ch2, 0);  // coast
+    pwmWrite(m.ch1, 0);
+    pwmWrite(m.ch2, 0);  // coast
   }
 }
 
-void brakeMotor(int ch1, int ch2) {
-  pwmWrite(ch1, PWM_MAX);
-  pwmWrite(ch2, PWM_MAX);  // both high = brake on most H-bridges
+void motorBrake(const Motor &m) {
+  pwmWrite(m.ch1, PWM_MAX);
+  pwmWrite(m.ch2, PWM_MAX);  // both high = brake on most H-bridges
 }
 
 void stopAllMotors() {
-  setMotor(CH_A1, CH_A2, 0, false);
-  setMotor(CH_B1, CH_B2, 0, false);
+  motorSet(leftFront, 0);
+  motorSet(rightFront, 0);
+  motorSet(leftRear, 0);
+  motorSet(rightRear, 0);
+}
+
+void brakeAllMotors() {
+  motorBrake(leftFront);
+  motorBrake(rightFront);
+  motorBrake(leftRear);
+  motorBrake(rightRear);
 }
 
 // Convert a stick axis (-511..512) to a motor speed (-255..255) with deadzone.
@@ -139,23 +159,27 @@ void onDisconnectedController(ControllerPtr ctl) {
 void processController(ControllerPtr ctl) {
   // Brake takes priority
   if (ctl->b()) {
-    brakeMotor(CH_A1, CH_A2);
-    brakeMotor(CH_B1, CH_B2);
+    brakeAllMotors();
     return;
   }
 
-  int speedA = axisToSpeed(ctl->axisY());   // left stick  Y
-  int speedB = axisToSpeed(ctl->axisRY());  // right stick Y
+  int leftSpeed  = axisToSpeed(ctl->axisY());   // left stick  Y
+  int rightSpeed = axisToSpeed(ctl->axisRY());  // right stick Y
 
-  setMotor(CH_A1, CH_A2, speedA, INVERT_MOTOR_A);
-  setMotor(CH_B1, CH_B2, speedB, INVERT_MOTOR_B);
+  int leftRearSpeed  = leftSpeed  * REAR_SPEED_PERCENT / 100;
+  int rightRearSpeed = rightSpeed * REAR_SPEED_PERCENT / 100;
+
+  motorSet(leftFront,  leftSpeed);
+  motorSet(leftRear,   leftRearSpeed);
+  motorSet(rightFront, rightSpeed);
+  motorSet(rightRear,  rightRearSpeed);
 
   if (ctl->a()) {
     ctl->playDualRumble(0, 100, 0x40, 0x20);
   }
 
   // Uncomment to debug:
-  // Serial.printf("A:%4d  B:%4d\n", speedA, speedB);
+  // Serial.printf("L:%4d  R:%4d\n", leftSpeed, rightSpeed);
 }
 
 // ---------------- Arduino entry points ----------------
@@ -164,10 +188,10 @@ void setup() {
   Serial.begin(115200);
   Serial.printf("Bluepad32 firmware: %s\n", BP32.firmwareVersion());
 
-  pwmSetup(MOTOR_A_IN1, CH_A1);
-  pwmSetup(MOTOR_A_IN2, CH_A2);
-  pwmSetup(MOTOR_B_IN1, CH_B1);
-  pwmSetup(MOTOR_B_IN2, CH_B2);
+  motorBegin(leftFront);
+  motorBegin(rightFront);
+  motorBegin(leftRear);
+  motorBegin(rightRear);
   stopAllMotors();
 
   BP32.setup(&onConnectedController, &onDisconnectedController);
