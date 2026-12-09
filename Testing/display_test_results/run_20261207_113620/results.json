@@ -1,0 +1,118 @@
+{
+  "overall": "PASS",
+  "results": {
+    "timing": "PASS",
+    "indicators": "PASS",
+    "alert": "PASS",
+    "layout": "PASS"
+  },
+  "valid_run": true,
+  "timing": {
+    "updates": 2160,
+    "drawn": 2160,
+    "within_deadline": 2160,
+    "percent": 100.0,
+    "deadline_ms": 250.0,
+    "goal_percent": 90.0,
+    "delay_ms": {
+      "min": 4.927490234375,
+      "mean": 56.53612930862992,
+      "median": 55.726318359375,
+      "p90": 95.09814453125,
+      "p95": 102.6484375,
+      "p99": 111.381103515625,
+      "max": 155.0068359375
+    }
+  },
+  "indicators": {
+    "thermal": {
+      "correct": 28,
+      "judged": 28
+    },
+    "radar": {
+      "correct": 142,
+      "judged": 142
+    },
+    "sound": {
+      "correct": 142,
+      "judged": 142
+    },
+    "smoke": {
+      "correct": 142,
+      "judged": 142
+    },
+    "gps": {
+      "correct": 28,
+      "judged": 28
+    }
+  },
+  "indicator_goal_percent": 95.0,
+  "alert": {
+    "correct": 142,
+    "judged": 142,
+    "goal_percent": 100.0
+  },
+  "layout": [
+    {
+      "window": [
+        1536,
+        695
+      ],
+      "ok": true,
+      "problems": ""
+    }
+  ],
+  "messages_received_by_phase": {
+    "setup": {
+      "STATUS": 21,
+      "TARGET": 21,
+      "SOUND": 21,
+      "SMOKE": 21,
+      "HINT": 21,
+      "THERMAL": 5,
+      "GPS": 5
+    },
+    "timing": {
+      "STATUS": 491,
+      "TARGET": 491,
+      "SOUND": 491,
+      "SMOKE": 491,
+      "HINT": 515,
+      "THERMAL": 98,
+      "GPS": 98
+    },
+    "indicators": {
+      "STATUS": 142,
+      "TARGET": 142,
+      "SOUND": 142,
+      "SMOKE": 142,
+      "HINT": 145,
+      "THERMAL": 28,
+      "GPS": 28
+    },
+    "layout": {
+      "STATUS": 14,
+      "TARGET": 14,
+      "SOUND": 14,
+      "SMOKE": 14,
+      "HINT": 28,
+      "THERMAL": 3,
+      "GPS": 3
+    }
+  },
+  "limits": {
+    "Thermal in range": "hottest pixel <= 28 \u00b0C",
+    "Sound in range": "level below the alert line",
+    "Smoke in range": "<= 0.05 mg/m\u00b3",
+    "Radar in range": "no person sensed",
+    "GPS in range": "fix with >= 4 satellites"
+  },
+  "run": {
+    "started": "2026-12-07T11:36:20",
+    "duration_s": 100.0,
+    "headless": false,
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "folder": "C:\\Users\\sarah\\Downloads\\Testing\\display_test_results\\run_20261207_113620"
+  }
+}

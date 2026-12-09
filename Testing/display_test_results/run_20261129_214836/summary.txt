@@ -1,0 +1,42 @@
+========================================================================
+Base station display test
+========================================================================
+RUBRIC 3  Updates on screen within 250 ms of the laptop receiving them (100 s of traffic)
+  Updates received (counted once per screen element): 2164
+  Drawn at all:                2164   never drawn: 0
+  Within 250 ms:               2164  (100.0 %)   goal 90 %   PASS
+  Delay (ms): min 6   mean 57   median 56   90th 95   95th 103   99th 113   max 118
+    survivor    492 updates  100.0 % on time   mean 57  max 118 ms
+    radar       492 updates  100.0 % on time   mean 57  max 118 ms
+    thermal      98 updates  100.0 % on time   mean 58  max 112 ms
+    sound       492 updates  100.0 % on time   mean 56  max 117 ms
+    smoke       492 updates  100.0 % on time   mean 56  max 116 ms
+    gps          98 updates  100.0 % on time   mean 57  max 111 ms
+  Delay includes the page's 100 ms refresh, and the time to draw. It starts when the
+  laptop's network code receives the data.
+
+RUBRIC 4  Range indicators (values just inside, just outside and far outside each limit)
+  Goal: every sensor's indicator correct at least 95 % of the time   PASS
+  All readings together: 479/479 correct (100.0 %)
+    thermal   28/28 correct   100.0 %  ok
+    radar     141/141 correct   100.0 %  ok
+    sound     141/141 correct   100.0 %  ok
+    smoke     141/141 correct   100.0 %  ok
+    gps       28/28 correct   100.0 %  ok
+
+RUBRIC 4  Survivor alert and fire warning on the banner
+  Banner states judged: 141   correct: 141  (100.0 %)   goal 100 %   PASS
+  Alert on screen 7 to 111 ms after receipt (24 alert readings)
+
+RUBRIC 4  Every sensor visible on the first screen (no scrolling, no clicks, nothing cut off)
+  Window 1536x695: PASS
+  Worst-case text (fire warning, longest hint, extreme values) was on screen for this check.
+  All sensor tiles are on the main screen, so 0 clicks are needed to see any of them.
+
+OVERALL: PASS   timing=pass  indicators=pass  alert=pass  layout=pass
+
+Everything from this run is saved in: C:\Users\sarah\Downloads\Testing\display_test_results\run_20261129_214836
+  summary.txt, results.json, messages_received.csv (all data sent to the base station), steps.csv,
+  screen_records.csv, timing.csv, indicators.csv
+  One line for this run was added to history.csv in the parent folder.
+Take screenshots of the dashboard yourself for the report (the test does not capture them in a normal browser).

@@ -1,0 +1,5 @@
+started,folder,overall,timing_pct_within_250ms,timing_mean_ms,timing_max_ms,indicators,alert,layout,valid_run,messages_received
+2026-11-29T21:38:43,run_20261129_213843,FAIL,17.5,22502,58255,False,False,True,False,3636
+2026-11-29T21:48:36,run_20261129_214836,PASS,100.0,57,118,True,True,True,True,3648
+2026-11-29T23:35:12,run_20261129_233512,PASS,100.0,53,112,True,True,True,True,3646
+2026-12-07T11:36:20,run_20261207_113620,PASS,100.0,57,155,True,True,True,True,3655
