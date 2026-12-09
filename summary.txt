@@ -1,0 +1,40 @@
+========================================================================
+Base station display test
+========================================================================
+RUBRIC 3  Updates on screen within 250 ms of the laptop receiving them (12 s of traffic)
+  Updates received (counted once per screen element): 264
+  Drawn at all:                264   never drawn: 0
+  Within 250 ms:               264  (100.0 %)   goal 90 %   PASS
+  Delay (ms): min 41   mean 68   median 69   90th 95   95th 96   99th 98   max 99
+    survivor     60 updates  100.0 % on time   mean 68  max 99 ms
+    radar        60 updates  100.0 % on time   mean 68  max 99 ms
+    thermal      12 updates  100.0 % on time   mean 69  max 95 ms
+    sound        60 updates  100.0 % on time   mean 68  max 98 ms
+    smoke        60 updates  100.0 % on time   mean 68  max 98 ms
+    gps          12 updates  100.0 % on time   mean 69  max 95 ms
+  Delay includes the page's 100 ms refresh, and the time to draw. It starts when the
+  laptop's network code receives the data.
+
+RUBRIC 4  Range indicators (values just inside, just outside and far outside each limit)
+  Goal: every sensor's indicator correct at least 95 % of the time   PASS
+  All readings together: 490/490 correct (100.0 %)
+    thermal   29/29 correct   100.0 %  ok
+    radar     144/144 correct   100.0 %  ok
+    sound     144/144 correct   100.0 %  ok
+    smoke     144/144 correct   100.0 %  ok
+    gps       29/29 correct   100.0 %  ok
+
+RUBRIC 4  Survivor alert and fire warning on the banner
+  Banner states judged: 144   correct: 144  (100.0 %)   goal 100 %   PASS
+  Alert on screen 52 to 96 ms after receipt (25 alert readings)
+
+RUBRIC 4  Every sensor visible on the first screen (no scrolling, no clicks, nothing cut off)
+  Window 1280x720: PASS
+  Window 1366x768: PASS
+  Window 1920x1080: PASS
+  Worst-case text (fire warning, longest hint, extreme values) was on screen for this check.
+  All sensor tiles are on the main screen, so 0 clicks are needed to see any of them.
+
+OVERALL: PASS   timing=pass  indicators=pass  alert=pass  layout=pass
+
+Files in /tmp/dt3: summary.txt, timing.csv, indicators.csv, screenshots (.png)
